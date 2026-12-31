@@ -1,4 +1,3 @@
-
 name: Build Switch app
 on: workflow_dispatch
 jobs:
@@ -6,6 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+          df -h /
       - name: Get Raika Azahar
         run: |
           git clone https://github.com/Raibatsu/raikopon.git emu
@@ -19,6 +23,11 @@ jobs:
         run: |
           sudo make -C emu/externals/nxvk CONTAINER=docker image driver
           sudo chown -R "$(id -u):$(id -g)" emu
+          # The driver is built, so drop the tools that were only needed to make it
+          rm -rf emu/externals/nxvk/switch/build/native emu/externals/nxvk/switch/build/native-tools emu/externals/nxvk/switch/rust/sysroot
+          sudo docker rmi -f nxvk
+          sudo docker builder prune -af
+          df -h /
       - run: bash emu/tools/build_switch_linux.sh
       - uses: actions/upload-artifact@v4
         with:
