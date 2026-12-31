@@ -1,4 +1,4 @@
-name: Build Switch app
+name: Build Switch app v2
 on: workflow_dispatch
 jobs:
   build:
@@ -7,9 +7,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/local/lib/android /usr/local/lib/node_modules /usr/local/share/powershell /usr/local/share/boost /usr/local/share/chromium /usr/local/julia* /usr/local/.ghcup /opt/ghc /opt/az /opt/microsoft /opt/google /opt/hostedtoolcache
           sudo docker image prune -af
-          df -h /
+          df -h / /mnt
       - name: Get Raika Azahar
         run: |
           git clone https://github.com/Raibatsu/raikopon.git emu
@@ -42,10 +42,13 @@ jobs:
       - name: Build the app
         run: |
           sed -i 's/set(ENABLE_LTO ON CACHE BOOL/set(ENABLE_LTO OFF CACHE BOOL/' emu/CMakeLists.txt
-          df -h /
+          # Compile on the runner's second disk area
+          sudo mkdir -p /mnt/emu-build emu/build
+          sudo mount --bind /mnt/emu-build emu/build
+          sudo chown -R "$(id -u):$(id -g)" emu/build
+          df -h / emu/build
           bash emu/tools/build_switch_linux.sh
       - uses: actions/upload-artifact@v4
         with:
           name: azahar-mirror
           path: emu/build/linux-switch/src/citra_switch/*.nro
- 
