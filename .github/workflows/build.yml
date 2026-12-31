@@ -1,0 +1,19 @@
+name: Build Switch app
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Raika Azahar
+        run: |
+          git clone https://github.com/Raibatsu/raikopon.git emu
+          cd emu
+          git checkout 05e6d967b98f68de77179a4cfd9102458476c8d7
+          git submodule update --init --recursive
+      - run: python3 patch.py emu
+      - run: bash emu/tools/build_switch_linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azahar-mirror
+          path: emu/build/linux-switch/src/citra_switch/*.nro
