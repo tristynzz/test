@@ -1,3 +1,4 @@
+
 name: Build Switch app
 on: workflow_dispatch
 jobs:
@@ -12,6 +13,8 @@ jobs:
           git checkout 05e6d967b98f68de77179a4cfd9102458476c8d7
           git submodule update --init --recursive
       - run: python3 patch.py emu
+      - name: Add the missing font license
+        run: curl -fsSL -o emu/src/citra_switch/GoogleSansFlex-OFL.txt https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/OFL.txt
       - name: Build the NXVK graphics driver
         run: |
           sudo make -C emu/externals/nxvk CONTAINER=docker image driver
@@ -21,3 +24,4 @@ jobs:
         with:
           name: azahar-mirror
           path: emu/build/linux-switch/src/citra_switch/*.nro
+ 
