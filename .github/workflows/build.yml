@@ -13,10 +13,11 @@ jobs:
           git submodule update --init --recursive
       - run: python3 patch.py emu
       - name: Build the NXVK graphics driver
-        run: make -C emu/externals/nxvk CONTAINER=docker image driver
+        run: |
+          sudo make -C emu/externals/nxvk CONTAINER=docker image driver
+          sudo chown -R "$(id -u):$(id -g)" emu
       - run: bash emu/tools/build_switch_linux.sh
       - uses: actions/upload-artifact@v4
         with:
           name: azahar-mirror
           path: emu/build/linux-switch/src/citra_switch/*.nro
- 
