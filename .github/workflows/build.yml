@@ -1,3 +1,5 @@
+Build
+ · YML
 name: Build Switch app
 on: workflow_dispatch
 jobs:
@@ -19,16 +21,31 @@ jobs:
       - run: python3 patch.py emu
       - name: Add the missing font license
         run: curl -fsSL -o emu/src/citra_switch/GoogleSansFlex-OFL.txt https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/OFL.txt
+      - name: Look for a saved graphics driver
+        id: driver
+        uses: actions/cache/restore@v4
+        with:
+          path: emu/externals/nxvk/switch/build/cross
+          key: nxvk-a5841f80-v1
       - name: Build the NXVK graphics driver
+        if: steps.driver.outputs.cache-hit != 'true'
         run: |
           sudo make -C emu/externals/nxvk CONTAINER=docker image driver
           sudo chown -R "$(id -u):$(id -g)" emu
-          # The driver is built, so drop the tools that were only needed to make it
           rm -rf emu/externals/nxvk/switch/build/native emu/externals/nxvk/switch/build/native-tools emu/externals/nxvk/switch/rust/sysroot
           sudo docker rmi -f nxvk
           sudo docker builder prune -af
+      - name: Save the graphics driver for next time
+        if: steps.driver.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: emu/externals/nxvk/switch/build/cross
+          key: nxvk-a5841f80-v1
+      - name: Build the app
+        run: |
+          sed -i 's/set(ENABLE_LTO ON CACHE BOOL/set(ENABLE_LTO OFF CACHE BOOL/' emu/CMakeLists.txt
           df -h /
-      - run: bash emu/tools/build_switch_linux.sh
+          bash emu/tools/build_switch_linux.sh
       - uses: actions/upload-artifact@v4
         with:
           name: azahar-mirror
