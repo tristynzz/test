@@ -41,7 +41,6 @@ jobs:
           key: nxvk-a5841f80-v1
       - name: Build the app
         run: |
-          sed -i 's/set(ENABLE_LTO ON CACHE BOOL/set(ENABLE_LTO OFF CACHE BOOL/' emu/CMakeLists.txt
           # Compile on the runner's second disk area
           sudo mkdir -p /mnt/emu-build emu/build
           sudo mount --bind /mnt/emu-build emu/build
